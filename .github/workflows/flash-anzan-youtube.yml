@@ -1,0 +1,56 @@
+name: Flash Anzan YouTube
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check: 認証確認 / preview: 動画確認 / publish: 18時予約'
+        type: choice
+        options: [check, preview, publish]
+        default: check
+permissions:
+  contents: read
+concurrency:
+  group: flash-anzan-youtube
+  cancel-in-progress: false
+jobs:
+  run:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.FLASH_AUTO_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ inputs.mode || 'publish' }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      FLASH_MADE_FOR_KIDS: ${{ vars.FLASH_MADE_FOR_KIDS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify YouTube channel
+        if: env.MODE == 'check' || env.MODE == 'publish'
+        run: python flash-cloud/upload.py --check
+      - name: Install video tools
+        if: env.MODE == 'preview' || env.MODE == 'publish'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+          python -m pip install Pillow
+      - name: Generate video
+        if: env.MODE == 'preview' || env.MODE == 'publish'
+        run: |
+          DATE=$(TZ=Asia/Tokyo date +%F)
+          echo "VIDEO_DATE=$DATE" >> "$GITHUB_ENV"
+          python flash-cloud/generate.py --date "$DATE" --output anzan.mp4
+      - name: Save preview
+        if: env.MODE == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flash-anzan-preview
+          path: anzan.mp4
+          retention-days: 7
+      - name: Schedule publication
+        if: env.MODE == 'publish'
+        run: python flash-cloud/upload.py --date "$VIDEO_DATE" --file anzan.mp4
