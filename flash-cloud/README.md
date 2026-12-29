@@ -8,8 +8,8 @@ GitHub Actions が毎日17時（日本時間）に動画を制作し、YouTube�
    https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly
 4. @zenly8550 のチャンネルを持つ Google アカウントで同意し、Step 2 の Exchange authorization code for tokens を押します。Refresh token を安全に控えます。
 5. GitHub リポジトリの Settings → Secrets and variables → Actions → Secrets に YOUTUBE_CLIENT_ID、YOUTUBE_CLIENT_SECRET、YOUTUBE_REFRESH_TOKEN をそれぞれ登録します。値をチャット、コミット、ログに貼らないでください。
-6. Variables に FLASH_MADE_FOR_KIDS を yes または no で登録します。動画が子ども向けか実態に合わせて判断してください。
-7. Actions → Flash Anzan YouTube → Run workflow → check でチャンネル一致を確認します。preview で動画を確認できます。どちらも投稿しません。
+6. このシリーズは本人の指定により一般向け（子ども向けではない）として設定しています。対象視聴者が変わった場合は workflow の FLASH_MADE_FOR_KIDS を見直してください。
+7. Actions → Flash Anzan YouTube で認証確認結果を確認します。手動では Run workflow → check でもチャンネル一致を確認できます。preview で動画を確認できます。どちらも投稿しません。
 8. 自動投稿を始めるときだけ Variables に FLASH_AUTO_ENABLED=true を設定します。手動 publish はその日の18時前のみ投稿します。
 
 この変更を既定ブランチに反映した後に設定してください。Google Auth Platform が Testing の外部アプリの場合、更新トークンは通常7日で失効します。長期運用前に公開状態と審査要件を確認し、必要なら再認証してください。
