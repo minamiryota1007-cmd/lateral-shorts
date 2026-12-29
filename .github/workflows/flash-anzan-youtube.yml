@@ -59,3 +59,5 @@ jobs:
         run: python flash-cloud/upload.py --date "$VIDEO_DATE" --file anzan.mp4
 
 # Recheck OAuth after adding safe error diagnostics.
+
+# Queue a fresh read-only OAuth check with current repository secrets.
