@@ -51,7 +51,11 @@ def run(args):
     recent=api("playlistItems",{"part":"snippet","playlistId":playlist,"maxResults":50},token)
     if any(x["snippet"]["title"]==title for x in recent.get("items",[])):
         raise ValueError("A video with this title already exists; upload skipped")
-    metadata={"snippet":{"title":title,"description":"今日のフラッシュ暗算に挑戦！答えをコメントで教えてね。\nhttps://flash-anzan.minamiryota1007.chatgpt.site/","categoryId":"27"},
+    description="今日のフラッシュ暗算に挑戦！"
+    if kids=="no":
+        description+="答えをコメントで教えてね。"
+    description+="\nhttps://flash-anzan.minamiryota1007.chatgpt.site/"
+    metadata={"snippet":{"title":title,"description":description,"categoryId":"27"},
               "status":{"privacyStatus":"private","publishAt":publish.isoformat(),"selfDeclaredMadeForKids":kids=="yes"}}
     content=Path(args.file).read_bytes()
     headers={"Authorization":"Bearer "+token,"Content-Type":"application/json; charset=UTF-8",
