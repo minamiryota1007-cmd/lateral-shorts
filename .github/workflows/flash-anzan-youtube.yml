@@ -57,3 +57,5 @@ jobs:
       - name: Schedule publication
         if: env.MODE == 'publish'
         run: python flash-cloud/upload.py --date "$VIDEO_DATE" --file anzan.mp4
+
+# Recheck OAuth after adding safe error diagnostics.
