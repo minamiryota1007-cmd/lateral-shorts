@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   run:
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || vars.FLASH_AUTO_ENABLED == 'true' }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     env:
       MODE: ${{ github.event_name == 'push' && 'check' || inputs.mode || 'publish' }}
