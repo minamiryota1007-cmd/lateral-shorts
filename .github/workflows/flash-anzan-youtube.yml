@@ -61,3 +61,5 @@ jobs:
 # Recheck OAuth after adding safe error diagnostics.
 
 # Queue a fresh read-only OAuth check with current repository secrets.
+
+# Verify current OAuth credentials after token rotation.
