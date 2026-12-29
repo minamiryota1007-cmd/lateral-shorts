@@ -13,8 +13,24 @@ JST=dt.timezone(dt.timedelta(hours=9))
 
 def request(url, method="GET", data=None, headers=None):
     req=urllib.request.Request(url,data=data,headers=headers or {},method=method)
-    with urllib.request.urlopen(req,timeout=180) as res:
-        return res.headers,res.read()
+    try:
+        with urllib.request.urlopen(req,timeout=180) as res:
+            return res.headers,res.read()
+    except urllib.error.HTTPError as exc:
+        import re
+        stage="token" if urllib.parse.urlparse(url).hostname=="oauth2.googleapis.com" else "youtube_api"
+        reason="unknown"
+        try:
+            error=json.loads(exc.read()).get("error")
+            if isinstance(error,dict):
+                details=error.get("errors",[])
+                error=details[0].get("reason") if details else error.get("status")
+            if isinstance(error,str) and re.fullmatch(r"[A-Za-z0-9_]{1,80}",error):
+                reason=error
+        except (ValueError,KeyError,IndexError,TypeError):
+            pass
+        print("API stage:",stage,"reason:",reason,file=sys.stderr,flush=True)
+        raise
 
 def json_call(url, token):
     return json.loads(request(url,headers={"Authorization":"Bearer "+token})[1])
