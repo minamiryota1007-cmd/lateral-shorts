@@ -61,7 +61,7 @@ def build_timeline(level, questions):
     edges = [round(i * seconds * FPS / terms) for i in range(terms + 1)]
     for n, q in enumerate(questions, 1):
         for number in (3, 2, 1):
-            scenes.append(Scene("countdown", 15, n, number))
+            scenes.append(Scene("countdown", 24, n, number))
         for i, value in enumerate(q):
             scenes.append(Scene("number", edges[i + 1] - edges[i], n, value, i + 1))
         scenes.append(Scene("think", 36, n))
