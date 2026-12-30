@@ -65,7 +65,20 @@ def run(args):
     title=f"【フラッシュ暗算 {level}級】{args.date} に挑戦 #Shorts"
     playlist=channel["contentDetails"]["relatedPlaylists"]["uploads"]
     recent=api("playlistItems",{"part":"snippet","playlistId":playlist,"maxResults":50},token)
-    if any(x["snippet"]["title"]==title for x in recent.get("items",[])):
+    duplicates = [x for x in recent.get("items", []) if x["snippet"]["title"] == title]
+    for existing in duplicates:
+        # The owner canceled this exact prior reservation on 2026-12-31.
+        # A retained private, unscheduled copy may be ignored ONLY for this
+        # known ID/date, and only after checking its real YouTube status.
+        existing_id = existing["snippet"].get("resourceId", {}).get("videoId")
+        if args.date == "2026-12-31" and existing_id == "aIMrLcpxCo4":
+            items = api("videos", {"part": "snippet,status", "id": existing_id}, token).get("items", [])
+            if (len(items) == 1 and items[0]["id"] == existing_id
+                    and items[0]["snippet"]["channelId"] == channel["id"]
+                    and items[0]["status"].get("privacyStatus") == "private"
+                    and not items[0]["status"].get("publishAt")):
+                print("Owner-canceled original is private and unscheduled; replacement allowed.", flush=True)
+                continue
         raise ValueError("A video with this title already exists; upload skipped")
     description="今日のフラッシュ暗算に挑戦！"
     if kids=="no":
